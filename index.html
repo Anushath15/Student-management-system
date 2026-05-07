@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  FILE: student_management_system.html
+  WHAT THIS FILE IS:
+    A single HTML file that runs a complete Student Management
+    System in your browser. No server or installation needed.
+    Just open this file in any web browser (Chrome, Firefox, Edge).
+
+  HOW TO USE IN VS CODE:
+    1. Install the "Live Server" extension in VS Code.
+    2. Right-click this file → "Open with Live Server"
+       OR press the "Go Live" button at the bottom-right of VS Code.
+    3. Your browser will open the app automatically.
+
+  WHY "Code language not supported or defined" ERROR HAPPENS:
+    That error appears when VS Code does not recognise the file
+    type. Make sure:
+      - The file is saved with the .html extension (not .txt or
+        no extension at all).
+      - VS Code shows "HTML" in the bottom-right status bar.
+        If it shows something else, click it and choose HTML.
+
+  STRUCTURE OF THIS FILE:
+    1. <style>  — all visual styling (colours, fonts, layout)
+    2. <body>   — the visible page structure (sidebar + main area)
+    3. <script> — all the logic (data, functions, interactivity)
+  ============================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System</title>
+
+  <!-- Google Font: "DM Sans" for a clean, modern, readable look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ======================================================
+       SECTION 1: CSS VARIABLES (Design Tokens)
+       These are reusable values we define once and use
+       everywhere. If you want to change the app's colour
+       scheme, you only need to change values here.
+    ====================================================== */
+    :root {
+      --font-main:   'DM Sans', sans-serif;
+      --font-code:   'DM Mono', monospace;
+
+      /* Colours */
+      --bg-page:       #f0ede8;
+      --bg-sidebar:    #1a1917;
+      --bg-card:       #ffffff;
+      --bg-hover:      #f5f3f0;
+      --bg-active:     #2d2b28;
+
+      --text-primary:  #1a1917;
+      --text-muted:    #6b6963;
+      --text-sidebar:  #c8c4bc;
+      --text-active:   #ffffff;
+
+      --border:        #e2dfd8;
+      --border-strong: #c8c4bc;
+
+      --accent-blue:   #2563eb;
+      --accent-green:  #16a34a;
+      --accent-amber:  #d97706;
+      --accent-red:    #dc2626;
+      --accent-gray:   #6b7280;
+
+      --bg-green:  #dcfce7;
+      --bg-amber:  #fef3c7;
+      --bg-red:    #fee2e2;
+      --bg-gray:   #f3f4f6;
+      --bg-blue:   #dbeafe;
+
+      --text-green: #166534;
+      --text-amber: #92400e;
+      --text-red:   #991b1b;
+      --text-gray:  #374151;
+      --text-blue:  #1e40af;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow:    0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    /* ======================================================
+       SECTION 2: RESET & BASE STYLES
+       Remove browser default spacing and set up global styles.
+    ====================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box; /* Include padding/border in element width */
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      line-height: 1.5;
+    }
+
+    /* ======================================================
+       SECTION 3: APP LAYOUT
+       The app has two columns: a sidebar on the left and the
+       main content area on the right.
+    ====================================================== */
+    .app-wrapper {
+      display: flex;          /* Side by side layout */
+      height: 100vh;          /* Full screen height */
+      overflow: hidden;
+    }
+
+    /* --- Sidebar (left column) --- */
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;         /* Never shrink below 220px */
+      background: var(--bg-sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+
+    .sidebar-logo {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-logo .logo-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar-logo .logo-subtitle {
+      font-size: 11px;
+      color: var(--text-sidebar);
+      margin-top: 2px;
+    }
+
+    /* Navigation menu inside the sidebar */
+    .sidebar-nav {
+      padding: 10px 0;
+      flex: 1;
+    }
+
+    /* Each clickable navigation button */
+    .nav-button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-main);
+      font-size: 13.5px;
+      color: var(--text-sidebar);
+      text-align: left;
+      border-radius: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-button:hover {
+      background: rgba(255,255,255,0.06);
+      color: #ffffff;
+    }
+
+    /* The currently selected navigation item */
+    .nav-button.is-active {
+      background: var(--bg-active);
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Sidebar version info at the bottom */
+    .sidebar-footer {
+      padding: 14px 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* --- Main content area (right column) --- */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;       /* Allows scrolling when content is long */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* The bar at the very top of the main area */
+    .top-bar {
+      padding: 16px 24px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .top-bar-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .top-bar-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* The scrollable content below the top bar */
+    .page-content {
+      padding: 24px;
+      flex: 1;
+    }
+
+    /* ======================================================
+       SECTION 4: CARDS
+       Cards are white boxes that group related content.
+    ====================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text-primary);
+    }
+
+    /* ======================================================
+       SECTION 5: GRID LAYOUTS
+       Used to place cards side by side.
+    ====================================================== */
+    .grid-3-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .grid-2-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* 2 equal columns */
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* ======================================================
+       SECTION 6: METRIC / STAT DISPLAY
+       Large number displays used on the Dashboard.
+    ====================================================== */
+    .metric-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .metric-number {
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .metric-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ======================================================
+       SECTION 7: PROGRESS BARS
+       Used to show attendance percentages visually.
+    ====================================================== */
+    .progress-track {
+      background: var(--bg-hover);
+      border-radius: 20px;
+      height: 6px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 6px;
+      border-radius: 20px;
+      background: var(--accent-green);
+      transition: width 0.4s ease;
+    }
+
+    /* ======================================================
+       SECTION 8: BADGES / STATUS LABELS
+       Small coloured labels showing status, grades, etc.
+    ====================================================== */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    /* Student status badges */
+    .badge-active    { background: var(--bg-green);  color: var(--text-green); }
+    .badge-inactive  { background: var(--bg-gray);   color: var(--text-gray);  }
+    .badge-graduated { background: var(--bg-blue);   color: var(--text-blue);  }
+
+    /* Attendance status badges */
+    .badge-present { background: var(--bg-green);  color: var(--text-green); }
+    .badge-absent  { background: var(--bg-red);    color: var(--text-red);   }
+    .badge-leave   { background: var(--bg-amber);  color: var(--text-amber); }
+
+    /* Grade badges */
+    .badge-A { background: var(--bg-green);  color: var(--text-green); }
+    .badge-B { background: var(--bg-blue);   color: var(--text-blue);  }
+    .badge-C { background: var(--bg-amber);  color: var(--text-amber); }
+    .badge-F { background: var(--bg-red);    color: var(--text-red);   }
+
+    /* ======================================================
+       SECTION 9: TABLES
+       Used to display lists of students, grades, etc.
+    ====================================================== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse; /* Removes space between cells */
+      font-size: 13.5px;
+    }
+
+    .data-table th {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    /* Remove the bottom border from the last row */
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Highlight a row when you hover over it */
+    .data-table tbody tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    /* ======================================================
+       SECTION 10: BUTTONS
+    ====================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Primary button (dark, filled) */
+    .btn-primary {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+    }
+
+    /* Danger button (red outline) */
+    .btn-danger {
+      color: var(--accent-red);
+      border-color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: var(--bg-red);
+    }
+
+    /* Small size variant */
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    /* A button that looks like a link (no border/background) */
+    .link-button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--accent-blue);
+      font-family: var(--font-main);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 0;
+      text-align: left;
+    }
+
+    .link-button:hover {
+      text-decoration: underline;
+    }
+
+    /* ======================================================
+       SECTION 11: SEARCH AND FILTER ROW
+       The bar above the student list with search + dropdowns.
+    ====================================================== */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row input,
+    .filter-row select {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .filter-row input:focus,
+    .filter-row select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .filter-row input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* ======================================================
+       SECTION 12: STUDENT PROFILE — AVATAR
+       The circle with initials shown on student profile pages.
+    ====================================================== */
+    .student-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--bg-blue);
+      color: var(--text-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .profile-header-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* ======================================================
+       SECTION 13: TAB NAVIGATION (inside profile pages)
+    ====================================================== */
+    .tab-row {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      gap: 2px;
+    }
+
+    .tab-button {
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: var(--font-main);
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px; /* Overlap the border-bottom of .tab-row */
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-button:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-button.is-active {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    /* ======================================================
+       SECTION 14: INFO GRID (used inside profile cards)
+       Displays labels and values in a 2-column layout.
+    ====================================================== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .info-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+
+    .info-field p {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* ======================================================
+       SECTION 15: MODAL (pop-up dialog box)
+       Used for Add Student / Edit Student forms.
+    ====================================================== */
+
+    /* Dark transparent overlay behind the modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0; /* Covers the full screen */
+      background: rgba(0, 0, 0, 0.40);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    /* The white modal box itself */
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 24px;
+      width: 400px;
+      max-width: 95vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    .modal-box h3 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .modal-box .modal-description {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* ======================================================
+       SECTION 16: FORM ELEMENTS (inside modals)
+    ====================================================== */
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Two inputs side by side */
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Row of buttons at the bottom of the modal */
+    .modal-button-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .modal-button-row .btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* ======================================================
+       SECTION 17: STUDENT ID — MONOSPACE DISPLAY
+    ====================================================== */
+    .student-id-text {
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ======================================================
+       SECTION 18: EMPTY STATE
+       Shown when a table has no results.
+    ====================================================== */
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* ======================================================
+       SECTION 19: UTILITY CLASSES
+    ====================================================== */
+    .mb-16 { margin-bottom: 16px; }
+    .mb-20 { margin-bottom: 20px; }
+    .text-muted { color: var(--text-muted); }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+  </style>
+</head>
+<body>
+
+<!-- ========================================================
+  THE HTML STRUCTURE
+  This is the skeleton of the page. JavaScript fills in the
+  content dynamically (inside #main-content).
+======================================================== -->
+
+<div class="app-wrapper">
+
+  <!-- =====================================================
+    LEFT SIDEBAR
+    Contains the logo and navigation buttons.
+  ====================================================== -->
+  <aside class="sidebar">
+
+    <!-- Logo / App name -->
+    <div class="sidebar-logo">
+      <div class="logo-title">🎓 Student MS</div>
+      <div class="logo-subtitle">Admin Portal</div>
+    </div>
+
+    <!-- Navigation buttons — clicking them changes the page -->
+    <nav class="sidebar-nav">
+      <button class="nav-button is-active" id="nav-dashboard" onclick="goToPage('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-button" id="nav-students" onclick="goToPage('students')">
+        <span class="nav-icon">👨‍🎓</span> Students
+      </button>
+      <button class="nav-button" id="nav-subjects" onclick="goToPage('subjects')">
+        <span class="nav-icon">📚</span> Subjects
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">v1.0 — Beginner Edition</div>
+  </aside>
+
+  <!-- =====================================================
+    MAIN CONTENT AREA
+    JavaScript writes the page content here.
+  ====================================================== -->
+  <main class="main-content" id="main-content">
+    <!-- Content is rendered by JavaScript below -->
+  </main>
+</div>
+
+<!-- =====================================================
+  MODAL CONTAINER
+  Pop-up dialogs are injected here by JavaScript.
+====================================================== -->
+<div id="modal-container"></div>
+
+
+<script>
+  /* ============================================================
+    JAVASCRIPT SECTION
+
+    This is where all the app logic lives. It is split into:
+      A. Data (the app's data — departments, subjects, students, etc.)
+      B. State (what page are we on? what filters are active?)
+      C. Helper Functions (small reusable calculations)
+      D. Page Renderers (functions that build the HTML for each page)
+      E. Modal Functions (add/edit/delete student pop-ups)
+      F. App Start (kick off the app)
+  ============================================================ */
+
+
+  /* ============================================================
+    A. DATA
+    This is the app's "database". In a real app, this would
+    come from a backend server. Here we hardcode it.
+  ============================================================ */
+
+  // List of available departments
+  const DEPARTMENTS = [
+    'Computer Science',
+    'Engineering',
+    'Business',
+    'Arts',
+    'Medicine'
+  ];
+
+  // List of subjects taught in the college
+  const SUBJECTS = [
+    { id: 1, code: 'CS101',   name: 'Introduction to Programming',    credits: 4, department: 'Computer Science' },
+    { id: 2, code: 'CS201',   name: 'Data Structures & Algorithms',   credits: 4, department: 'Computer Science' },
+    { id: 3, code: 'CS301',   name: 'Database Management Systems',    credits: 3, department: 'Computer Science' },
+    { id: 4, code: 'ENG101',  name: 'Engineering Mathematics',        credits: 4, department: 'Engineering'      },
+    { id: 5, code: 'BUS101',  name: 'Principles of Management',       credits: 3, department: 'Business'         },
+    { id: 6, code: 'ART101',  name: 'Art History & Theory',           credits: 2, department: 'Arts'             },
+  ];
+
+  // List of students (we use `let` so we can add/edit/delete)
+  let students = [
+    { id: 1, studentId: 'CS2024001', firstName: 'Arjun',  lastName: 'Kumar',  email: 'arjun.k@college.edu',  phone: '9876543210', department: 'Computer Science', year: 2, enrollmentDate: '2023-07-01', status: 'active'    },
+    { id: 2, studentId: 'CS2024002', firstName: 'Priya',  lastName: 'Sharma', email: 'priya.s@college.edu',  phone: '9876543211', department: 'Computer Science', year: 3, enrollmentDate: '2022-07-01', status: 'active'    },
+    { id: 3, studentId: 'ENG2024001',firstName: 'Rahul',  lastName: 'Patel',  email: 'rahul.p@college.edu',  phone: '9876543212', department: 'Engineering',      year: 1, enrollmentDate: '2024-07-01', status: 'active'    },
+    { id: 4, studentId: 'BUS2023001',firstName: 'Divya',  lastName: 'Nair',   email: 'divya.n@college.edu',  phone: '9876543213', department: 'Business',         year: 4, enrollmentDate: '2021-07-01', status: 'graduated' },
+    { id: 5, studentId: 'ART2024001',firstName: 'Kiran',  lastName: 'Reddy',  email: 'kiran.r@college.edu',  phone: '9876543214', department: 'Arts',             year: 2, enrollmentDate: '2023-07-01', status: 'inactive'  },
+    { id: 6, studentId: 'CS2024003', firstName: 'Sneha',  lastName: 'Iyer',   email: 'sneha.i@college.edu',  phone: '9876543215', department: 'Computer Science', year: 1, enrollmentDate: '2024-07-01', status: 'active'    },
+  ];
+
+  // Grade records for each student in each subject
+  let grades = [
+    { id: 1, studentId: 1, subjectId: 1, semester: 1, year: 2023, marks: 88, grade: 'A' },
+    { id: 2, studentId: 1, subjectId: 2, semester: 2, year: 2023, marks: 75, grade: 'B' },
+    { id: 3, studentId: 1, subjectId: 3, semester: 1, year: 2024, marks: 92, grade: 'A' },
+    { id: 4, studentId: 2, subjectId: 1, semester: 1, year: 2022, marks: 70, grade: 'B' },
+    { id: 5, studentId: 2, subjectId: 2, semester: 2, year: 2022, marks: 65, grade: 'C' },
+    { id: 6, studentId: 2, subjectId: 3, semester: 1, year: 2023, marks: 80, grade: 'A' },
+    { id: 7, studentId: 3, subjectId: 4, semester: 1, year: 2024, marks: 55, grade: 'C' },
+    { id: 8, studentId: 6, subjectId: 1, semester: 1, year: 2024, marks: 95, grade: 'A' },
+  ];
+
+  // Attendance records for each student
+  let attendance = [
+    { id:  1, studentId: 1, subjectId: 1, date: '2024-01-10', status: 'present' },
+    { id:  2, studentId: 1, subjectId: 1, date: '2024-01-12', status: 'present' },
+    { id:  3, studentId: 1, subjectId: 1, date: '2024-01-15', status: 'absent'  },
+    { id:  4, studentId: 1, subjectId: 2, date: '2024-01-11', status: 'present' },
+    { id:  5, studentId: 1, subjectId: 2, date: '2024-01-14', status: 'leave'   },
+    { id:  6, studentId: 2, subjectId: 1, date: '2024-01-10', status: 'present' },
+    { id:  7, studentId: 2, subjectId: 1, date: '2024-01-12', status: 'absent'  },
+    { id:  8, studentId: 2, subjectId: 2, date: '2024-01-11', status: 'present' },
+    { id:  9, studentId: 3, subjectId: 4, date: '2024-01-10', status: 'present' },
+    { id: 10, studentId: 3, subjectId: 4, date: '2024-01-13', status: 'present' },
+  ];
+
+
+  /* ============================================================
+    B. APP STATE
+    These variables remember what the user is currently doing.
+  ============================================================ */
+
+  let nextStudentId   = 7;          // Auto-increment ID for new students
+  let currentPage     = 'dashboard'; // Which page is shown: dashboard/students/subjects/profile
+  let currentStudentProfile = null; // The ID of the student being viewed in profile page
+  let searchText      = '';          // What's typed in the search box
+  let filterDept      = '';          // Which department filter is selected
+  let filterYear      = '';          // Which year filter is selected
+  let filterStatus    = '';          // Which status filter is selected
+
+
+  /* ============================================================
+    C. HELPER FUNCTIONS
+    Small utility functions used by the page renderers.
+  ============================================================ */
+
+  /**
+   * getInitials — Returns a 2-letter abbreviation from a name.
+   * Example: getInitials("Arjun", "Kumar") → "AK"
+   */
+  function getInitials(firstName, lastName) {
+    return (firstName[0] + lastName[0]).toUpperCase();
+  }
+
+  /**
+   * getSubjectName — Given a subject ID, returns its name.
+   * Example: getSubjectName(1) → "Introduction to Programming"
+   */
+  function getSubjectName(subjectId) {
+    const found = SUBJECTS.find(s => s.id === subjectId);
+    return found ? found.name : `Subject #${subjectId}`;
+  }
+
+  /**
+   * calculateGPA — Calculates the GPA (out of 10) for a student.
+   * It averages the student's marks across all recorded subjects,
+   * then divides by 10 to scale to a 10-point GPA.
+   */
+  function calculateGPA(studentId) {
+    const studentGrades = grades.filter(g => g.studentId === studentId);
+    if (studentGrades.length === 0) return 0;
+    const totalMarks = studentGrades.reduce((sum, g) => sum + g.marks, 0);
+    return parseFloat((totalMarks / studentGrades.length / 10).toFixed(2));
+  }
+
+  /**
+   * calculateAttendancePercent — Returns the % of classes attended.
+   * Example: 3 present out of 5 total = 60%
+   */
+  function calculateAttendancePercent(studentId) {
+    const records = attendance.filter(a => a.studentId === studentId);
+    if (records.length === 0) return 0;
+    const presentCount = records.filter(r => r.status === 'present').length;
+    return parseFloat(((presentCount / records.length) * 100).toFixed(1));
+  }
+
+  /**
+   * overallAttendancePercent — Average attendance across ALL students.
+   */
+  function overallAttendancePercent() {
+    if (attendance.length === 0) return 0;
+    const presentCount = attendance.filter(a => a.status === 'present').length;
+    return ((presentCount / attendance.length) * 100).toFixed(1);
+  }
+
+  /**
+   * getGradeBadgeClass — Returns the CSS badge class for a letter grade.
+   * A = green, B = blue, C = amber, F/other = red
+   */
+  function getGradeBadgeClass(grade) {
+    if (grade.startsWith('A')) return 'badge-A';
+    if (grade.startsWith('B')) return 'badge-B';
+    if (grade.startsWith('C')) return 'badge-C';
+    return 'badge-F';
+  }
+
+  /**
+   * getFilteredStudents — Returns the students list after applying
+   * the current search text and dropdown filters.
+   */
+  function getFilteredStudents() {
+    return students.filter(student => {
+      const query = searchText.toLowerCase();
+
+      // Check if search text matches any of these fields
+      const matchesSearch = !query ||
+        student.firstName.toLowerCase().includes(query)  ||
+        student.lastName.toLowerCase().includes(query)   ||
+        student.studentId.toLowerCase().includes(query)  ||
+        student.email.toLowerCase().includes(query);
+
+      // Check dropdown filters
+      const matchesDept   = !filterDept   || student.department === filterDept;
+      const matchesYear   = !filterYear   || student.year === parseInt(filterYear);
+      const matchesStatus = !filterStatus || student.status === filterStatus;
+
+      return matchesSearch && matchesDept && matchesYear && matchesStatus;
+    });
+  }
+
+
+  /* ============================================================
+    D. PAGE RENDERERS
+    Each function below builds the HTML for a page and
+    injects it into #main-content.
+  ============================================================ */
+
+  /**
+   * renderPage — Main router. Decides which page to draw.
+   */
+  function renderPage() {
+    const container = document.getElementById('main-content');
+    if (currentPage === 'dashboard') container.innerHTML = buildDashboard();
+    else if (currentPage === 'students')  container.innerHTML = buildStudentsPage();
+    else if (currentPage === 'subjects')  container.innerHTML = buildSubjectsPage();
+    else if (currentPage === 'profile')   container.innerHTML = buildProfilePage(currentStudentProfile);
+  }
+
+  /**
+   * goToPage — Changes the current page and re-renders.
+   * Also updates which sidebar button is highlighted.
+   */
+  function goToPage(pageName, studentId) {
+    currentPage = pageName;
+    currentStudentProfile = studentId || null;
+
+    // Highlight the correct nav button
+    document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('is-active'));
+    const activeNavId = (pageName === 'profile') ? 'nav-students' : `nav-${pageName}`;
+    const activeBtn = document.getElementById(activeNavId);
+    if (activeBtn) activeBtn.classList.add('is-active');
+
+    renderPage(); // Draw the new page
+  }
+
+
+  /* ---- DASHBOARD PAGE ---- */
+
+  function buildDashboard() {
+    const activeStudents = students.filter(s => s.status === 'active').length;
+    const avgAttendance  = overallAttendancePercent();
+
+    // Calculate the average GPA across all students
+    const avgGPA = students.length
+      ? (students.reduce((sum, s) => sum + calculateGPA(s.id), 0) / students.length).toFixed(2)
+      : '0.00';
+
+    // Build the "Students by department" bar chart section
+    const departmentBarsHTML = DEPARTMENTS.map(dept => {
+      const count = students.filter(s => s.department === dept).length;
+      const percent = students.length ? Math.round((count / students.length) * 100) : 0;
+      return `
+        <div class="mb-16">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">
+            <span>${dept}</span>
+            <span class="text-muted">${count} student${count !== 1 ? 's' : ''}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${percent}%"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // Build the "Recent students" table rows
+    const recentRowsHTML = students.slice(0, 5).map(s => `
+      <tr>
+        <td>
+          <button class="link-button" onclick="goToPage('profile', ${s.id})">
+            ${s.firstName} ${s.lastName}
+          </button>
+        </td>
+        <td class="text-muted" style="font-size:13px;">${s.department}</td>
+        <td><span class="badge badge-${s.status}">${s.status}</span></td>
+        <td style="font-variant-numeric:tabular-nums;">${calculateGPA(s.id).toFixed(2)}</td>
+      </tr>`).join('');
+
+    return `
+      <div class="top-bar">
+        <div>
+          <div class="top-bar-title">Dashboard</div>
+          <div class="top-bar-subtitle">Overview of your Student Management System</div>
+        </div>
+      </div>
+
+      <div class="page-content">
+
+        <!-- STAT CARDS: 3 columns -->
+        <div class="grid-3-cols">
+          <div class="card">
+            <div class="metric-label">Total students</div>
+            <div class="metric-number">${students.length}</div>
+            <div class="metric-note">${activeStudents} currently active</div>
+          </div>
+          <div class="card">
+            <div class="metric-label">Average attendance</div>
+            <div class="metric-number">${avgAttendance}%</div>
+            <div class="metric-note">Across all students</div>
+          </div>
+          <div class="card">
+            <div class="metric-label">Average GPA</div>
+            <div class="metric-number">${avgGPA}</div>
+            <div class="metric-note">Out of 10.0</div>
+          </div>
+        </div>
+
+        <!-- DEPARTMENT BREAKDOWN -->
+        <div class="card mb-20">
+          <div class="card-title">Students by department</div>
+          ${departmentBarsHTML}
+        </div>
+
+        <!-- RECENT STUDENTS TABLE -->
+        <div class="card">
+          <div class="card-title">Recent students</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>GPA</th>
+              </tr>
+            </thead>
+            <tbody>${recentRowsHTML}</tbody>
+          </table>
+        </div>
+
+      </div>`;
+  }
+
+
+  /* ---- STUDENTS LIST PAGE ---- */
+
+  function buildStudentsPage() {
+    const filteredList = getFilteredStudents();
+
+    // Build a table row for each student that passes the filters
+    const tableRowsHTML = filteredList.length
+      ? filteredList.map(s => `
+          <tr>
+            <td class="student-id-text">${s.studentId}</td>
+            <td>
+              <button class="link-button" onclick="goToPage('profile', ${s.id})">
+                ${s.firstName} ${s.lastName}
+              </button>
+            </td>
+            <td class="text-muted">${s.department}</td>
+            <td class="text-center">${s.year}</td>
+            <td><span class="badge badge-${s.status}">${s.status}</span></td>
+            <td>
+              <button class="btn btn-sm" onclick="openEditModal(${s.id})" style="margin-right:6px;">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
+            </td>
+          </tr>`).join('')
+      : `<tr><td colspan="6" class="empty-state">No students match your search or filter.</td></tr>`;
+
+    // Build the department filter dropdown options
+    const deptOptions = DEPARTMENTS.map(d =>
+      `<option value="${d}" ${filterDept === d ? 'selected' : ''}>${d}</option>`
+    ).join('');
+
+    return `
+      <div class="top-bar">
+        <div>
+          <div class="top-bar-title">Students</div>
+          <div class="top-bar-subtitle">Manage all student records</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">+ Add student</button>
+      </div>
+
+      <div class="page-content">
+
+        <!-- SEARCH AND FILTER BAR -->
+        <div class="filter-row">
+          <input
+            type="text"
+            placeholder="Search by name, ID, or email…"
+            value="${searchText}"
+            oninput="searchText = this.value; renderPage();"
+          />
+          <select onchange="filterDept = this.value; renderPage();">
+            <option value="">All departments</option>
+            ${deptOptions}
+          </select>
+          <select onchange="filterYear = this.value; renderPage();">
+            <option value="">All years</option>
+            ${[1,2,3,4].map(y => `<option value="${y}" ${filterYear == y ? 'selected' : ''}>Year ${y}</option>`).join('')}
+          </select>
+          <select onchange="filterStatus = this.value; renderPage();">
+            <option value="">All statuses</option>
+            <option value="active"    ${filterStatus === 'active'    ? 'selected' : ''}>Active</option>
+            <option value="inactive"  ${filterStatus === 'inactive'  ? 'selected' : ''}>Inactive</option>
+            <option value="graduated" ${filterStatus === 'graduated' ? 'selected' : ''}>Graduated</option>
+          </select>
+        </div>
+
+        <!-- STUDENTS TABLE CARD -->
+        <div class="card">
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">
+            Showing ${filteredList.length} of ${students.length} students
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Full name</th>
+                <th>Department</th>
+                <th class="text-center">Year</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHTML}</tbody>
+          </table>
+        </div>
+
+      </div>`;
+  }
+
+
+  /* ---- STUDENT PROFILE PAGE ---- */
+
+  function buildProfilePage(studentId) {
+    const student = students.find(s => s.id === studentId);
+
+    // If no student found, show an error message
+    if (!student) return `
+      <div class="top-bar">
+        <button class="btn btn-sm" onclick="goToPage('students')">← Back</button>
+      </div>
+      <div class="page-content">
+        <div class="card empty-state">Student not found.</div>
+      </div>`;
+
+    const studentGrades    = grades.filter(g => g.studentId === studentId);
+    const studentAttendance = attendance.filter(a => a.studentId === studentId);
+    const gpa              = calculateGPA(studentId);
+    const attendancePct    = calculateAttendancePercent(studentId);
+
+    // Pick a colour for the attendance bar (green=good, amber=ok, red=poor)
+    const attBarColor = attendancePct >= 75
+      ? 'var(--accent-green)'
+      : attendancePct >= 50
+        ? 'var(--accent-amber)'
+        : 'var(--accent-red)';
+
+    // Build grade table rows
+    const gradeRowsHTML = studentGrades.length
+      ? studentGrades.map(g => `
+          <tr>
+            <td>${getSubjectName(g.subjectId)}</td>
+            <td>Semester ${g.semester}</td>
+            <td>${g.year}</td>
+            <td style="font-variant-numeric:tabular-nums;">${g.marks}</td>
+            <td><span class="badge ${getGradeBadgeClass(g.grade)}">${g.grade}</span></td>
+          </tr>`).join('')
+      : `<tr><td colspan="5" class="empty-state">No grades recorded yet.</td></tr>`;
+
+    // Build attendance table rows
+    const attendanceRowsHTML = studentAttendance.length
+      ? studentAttendance.map(a => `
+          <tr>
+            <td>${a.date}</td>
+            <td>${getSubjectName(a.subjectId)}</td>
+            <td><span class="badge badge-${a.status}">${a.status}</span></td>
+          </tr>`).join('')
+      : `<tr><td colspan="3" class="empty-state">No attendance records yet.</td></tr>`;
+
+    return `
+      <div class="top-bar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="btn btn-sm" onclick="goToPage('students')">← Back</button>
+          <div>
+            <div class="top-bar-title">${student.firstName} ${student.lastName}</div>
+            <div class="top-bar-subtitle">${student.studentId} · ${student.department}</div>
+          </div>
+        </div>
+        <span class="badge badge-${student.status}">${student.status}</span>
+      </div>
+
+      <div class="page-content">
+
+        <!-- TAB NAVIGATION -->
+        <div class="tab-row">
+          <button class="tab-button is-active" onclick="switchProfileTab(this, 'tab-personal')">Personal info</button>
+          <button class="tab-button"           onclick="switchProfileTab(this, 'tab-academics')">Academics</button>
+          <button class="tab-button"           onclick="switchProfileTab(this, 'tab-attendance')">Attendance</button>
+        </div>
+
+
+        <!-- TAB 1: PERSONAL INFORMATION -->
+        <div id="tab-personal">
+          <div class="card">
+            <!-- Avatar + Name -->
+            <div class="profile-header-row">
+              <div class="student-avatar">${getInitials(student.firstName, student.lastName)}</div>
+              <div>
+                <div style="font-size:17px;font-weight:600;">${student.firstName} ${student.lastName}</div>
+                <div style="font-size:12.5px;color:var(--text-muted);">${student.email}</div>
+              </div>
+            </div>
+
+            <!-- Personal detail fields -->
+            <div class="info-grid">
+              <div class="info-field">
+                <label>Student ID</label>
+                <p class="student-id-text">${student.studentId}</p>
+              </div>
+              <div class="info-field">
+                <label>Phone number</label>
+                <p>${student.phone || 'Not provided'}</p>
+              </div>
+              <div class="info-field">
+                <label>Department</label>
+                <p>${student.department}</p>
+              </div>
+              <div class="info-field">
+                <label>Academic year</label>
+                <p>Year ${student.year}</p>
+              </div>
+              <div class="info-field">
+                <label>Enrollment date</label>
+                <p>${student.enrollmentDate}</p>
+              </div>
+              <div class="info-field">
+                <label>Status</label>
+                <p><span class="badge badge-${student.status}">${student.status}</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- TAB 2: ACADEMICS (hidden by default) -->
+        <div id="tab-academics" style="display:none;">
+          <!-- GPA summary cards -->
+          <div class="grid-2-cols">
+            <div class="card">
+              <div class="metric-label">Current GPA</div>
+              <div class="metric-number">${gpa.toFixed(2)}</div>
+              <div class="metric-note">Out of 10.0</div>
+            </div>
+            <div class="card">
+              <div class="metric-label">Subjects recorded</div>
+              <div class="metric-number">${studentGrades.length}</div>
+              <div class="metric-note">Total grade entries</div>
+            </div>
+          </div>
+
+          <!-- Grade records table -->
+          <div class="card">
+            <div class="card-title">Grade records</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Subject name</th>
+                  <th>Semester</th>
+                  <th>Year</th>
+                  <th>Marks</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody>${gradeRowsHTML}</tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <!-- TAB 3: ATTENDANCE (hidden by default) -->
+        <div id="tab-attendance" style="display:none;">
+          <!-- Attendance summary card with a visual bar -->
+          <div class="card mb-16">
+            <div class="metric-label">Overall attendance</div>
+            <div class="metric-number">${attendancePct}%</div>
+            <div class="progress-track" style="margin-top:10px;">
+              <div class="progress-fill" style="width:${attendancePct}%; background:${attBarColor};"></div>
+            </div>
+            <div class="metric-note" style="margin-top:6px;">
+              ${studentAttendance.length} total records ·
+              ${studentAttendance.filter(a => a.status === 'present').length} present ·
+              ${studentAttendance.filter(a => a.status === 'absent').length} absent
+            </div>
+          </div>
+
+          <!-- Attendance history table -->
+          <div class="card">
+            <div class="card-title">Attendance history</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Subject</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>${attendanceRowsHTML}</tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>`;
+  }
+
+  /**
+   * switchProfileTab — Shows the clicked tab panel and hides the others.
+   * Called when you click Personal info / Academics / Attendance tabs.
+   */
+  function switchProfileTab(clickedButton, panelId) {
+    // Remove "is-active" from all tab buttons
+    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('is-active'));
+    clickedButton.classList.add('is-active');
+
+    // Hide all three panels
+    ['tab-personal', 'tab-academics', 'tab-attendance'].forEach(id => {
+      const panel = document.getElementById(id);
+      if (panel) panel.style.display = 'none';
+    });
+
+    // Show the one that was clicked
+    const targetPanel = document.getElementById(panelId);
+    if (targetPanel) targetPanel.style.display = '';
+  }
+
+
+  /* ---- SUBJECTS PAGE ---- */
+
+  function buildSubjectsPage() {
+    const subjectRowsHTML = SUBJECTS.map(subject => {
+      // Count how many UNIQUE students are enrolled in this subject (have a grade for it)
+      const enrolledStudentIds = grades
+        .filter(g => g.subjectId === subject.id)
+        .map(g => g.studentId);
+      const uniqueEnrolled = [...new Set(enrolledStudentIds)].length; // Remove duplicates
+
+      return `
+        <tr>
+          <td class="student-id-text">${subject.code}</td>
+          <td style="font-weight:500;">${subject.name}</td>
+          <td class="text-muted">${subject.department}</td>
+          <td class="text-center">${subject.credits}</td>
+          <td class="text-center">${uniqueEnrolled}</td>
+        </tr>`;
+    }).join('');
+
+    return `
+      <div class="top-bar">
+        <div>
+          <div class="top-bar-title">Subjects</div>
+          <div class="top-bar-subtitle">All courses offered by the college</div>
+        </div>
+      </div>
+
+      <div class="page-content">
+        <div class="card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Subject code</th>
+                <th>Subject name</th>
+                <th>Department</th>
+                <th class="text-center">Credits</th>
+                <th class="text-center">Students enrolled</th>
+              </tr>
+            </thead>
+            <tbody>${subjectRowsHTML}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+
+  /* ============================================================
+    E. MODAL FUNCTIONS
+    Modals are pop-up dialog boxes used to add or edit students.
+  ============================================================ */
+
+  /**
+   * openAddModal — Shows the "Add new student" pop-up form.
+   */
+  function openAddModal() {
+    const deptOptions = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+
+    document.getElementById('modal-container').innerHTML = `
+      <div class="modal-overlay" onclick="if(event.target === this) closeModal()">
+        <div class="modal-box">
+          <h3>Add new student</h3>
+          <p class="modal-description">Fill in the details below to register a new student.</p>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Student ID</label>
+              <input id="add-studentId" placeholder="e.g. CS2024007" value="CS2024007" />
+            </div>
+            <div class="form-group">
+              <label>Academic year (1–4)</label>
+              <input id="add-year" type="number" min="1" max="4" value="1" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>First name</label>
+              <input id="add-firstName" placeholder="First name" />
+            </div>
+            <div class="form-group">
+              <label>Last name</label>
+              <input id="add-lastName" placeholder="Last name" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email address</label>
+            <input id="add-email" type="email" placeholder="student@college.edu" />
+          </div>
+
+          <div class="form-group">
+            <label>Phone number</label>
+            <input id="add-phone" placeholder="10-digit phone number" />
+          </div>
+
+          <div class="form-group">
+            <label>Department</label>
+            <select id="add-dept">${deptOptions}</select>
+          </div>
+
+          <div class="modal-button-row">
+            <button class="btn" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveNewStudent()">Add student</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /**
+   * saveNewStudent — Reads the form values and adds a new student.
+   * Validates that required fields are not empty.
+   */
+  function saveNewStudent() {
+    // Read values from the form
+    const studentId = document.getElementById('add-studentId').value.trim();
+    const firstName = document.getElementById('add-firstName').value.trim();
+    const lastName  = document.getElementById('add-lastName').value.trim();
+    const email     = document.getElementById('add-email').value.trim();
+    const phone     = document.getElementById('add-phone').value.trim();
+    const department = document.getElementById('add-dept').value;
+    const year      = parseInt(document.getElementById('add-year').value);
+
+    // Validation: make sure required fields are filled
+    if (!studentId || !firstName || !lastName || !email) {
+      alert('Please fill in Student ID, First name, Last name, and Email.');
+      return;
+    }
+
+    // Check for duplicate Student ID
+    if (students.find(s => s.studentId === studentId)) {
+      alert('A student with this ID already exists. Please use a unique ID.');
+      return;
+    }
+
+    // Check for duplicate email
+    if (students.find(s => s.email === email)) {
+      alert('This email address is already registered. Please use a different one.');
+      return;
+    }
+
+    // Create the new student object
+    const newStudent = {
+      id: nextStudentId++,       // Auto-increment the ID
+      studentId,
+      firstName,
+      lastName,
+      email,
+      phone,
+      department,
+      year,
+      enrollmentDate: new Date().toISOString().split('T')[0], // Today's date
+      status: 'active'           // New students start as active
+    };
+
+    students.push(newStudent);   // Add to the list
+    closeModal();
+    renderPage();                // Refresh the current page
+  }
+
+  /**
+   * openEditModal — Shows the "Edit student" pop-up form,
+   * pre-filled with the student's current data.
+   */
+  function openEditModal(studentId) {
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+
+    const deptOptions = DEPARTMENTS.map(d =>
+      `<option value="${d}" ${d === student.department ? 'selected' : ''}>${d}</option>`
+    ).join('');
+
+    document.getElementById('modal-container').innerHTML = `
+      <div class="modal-overlay" onclick="if(event.target === this) closeModal()">
+        <div class="modal-box">
+          <h3>Edit student</h3>
+          <p class="modal-description">Update the information for ${student.firstName} ${student.lastName}.</p>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>First name</label>
+              <input id="edit-firstName" value="${student.firstName}" />
+            </div>
+            <div class="form-group">
+              <label>Last name</label>
+              <input id="edit-lastName" value="${student.lastName}" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email address</label>
+            <input id="edit-email" type="email" value="${student.email}" />
+          </div>
+
+          <div class="form-group">
+            <label>Phone number</label>
+            <input id="edit-phone" value="${student.phone || ''}" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Department</label>
+              <select id="edit-dept">${deptOptions}</select>
+            </div>
+            <div class="form-group">
+              <label>Academic year (1–4)</label>
+              <input id="edit-year" type="number" min="1" max="4" value="${student.year}" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Status</label>
+            <select id="edit-status">
+              <option value="active"    ${student.status === 'active'    ? 'selected' : ''}>Active</option>
+              <option value="inactive"  ${student.status === 'inactive'  ? 'selected' : ''}>Inactive</option>
+              <option value="graduated" ${student.status === 'graduated' ? 'selected' : ''}>Graduated</option>
+            </select>
+          </div>
+
+          <div class="modal-button-row">
+            <button class="btn" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveEditedStudent(${student.id})">Save changes</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /**
+   * saveEditedStudent — Reads the edit form and updates the student record.
+   */
+  function saveEditedStudent(studentId) {
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+
+    // Update the student object with the new values from the form
+    student.firstName  = document.getElementById('edit-firstName').value.trim();
+    student.lastName   = document.getElementById('edit-lastName').value.trim();
+    student.email      = document.getElementById('edit-email').value.trim();
+    student.phone      = document.getElementById('edit-phone').value.trim();
+    student.department = document.getElementById('edit-dept').value;
+    student.year       = parseInt(document.getElementById('edit-year').value);
+    student.status     = document.getElementById('edit-status').value;
+
+    closeModal();
+    renderPage();
+  }
+
+  /**
+   * deleteStudent — Confirms and removes a student from the list.
+   */
+  function deleteStudent(studentId) {
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+
+    // Ask the user to confirm before deleting
+    const confirmed = confirm(
+      `Are you sure you want to delete ${student.firstName} ${student.lastName}?\nThis action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    // Filter out the deleted student
+    students = students.filter(s => s.id !== studentId);
+    renderPage();
+  }
+
+  /**
+   * closeModal — Removes the pop-up from the screen.
+   */
+  function closeModal() {
+    document.getElementById('modal-container').innerHTML = '';
+  }
+
+
+  /* ============================================================
+    F. APP START
+    This runs when the browser loads the page.
+    It draws the dashboard for the first time.
+  ============================================================ */
+  renderPage();
+
+</script>
+</body>
+</html>
